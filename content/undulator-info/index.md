@@ -1,12 +1,13 @@
 ---
 title: "Aorangi Undulator"
-description: "Fixture card for the Aorangi Undulator, 31 October 2026. Point-to-point, Mangatoetoe to Putangirua Pinnacles, ~27 km / 2,000 m."
+description: "Fixture card for the Aorangi Undulator, Saturday 30 October 2027, run as Day 2 of the A100 stage race or as a one-day race. Point-to-point, Mangatoetoe to Putangirua Pinnacles, ~27 km / 2,000 m."
 ---
 
 {{< highlight-box >}}
 **FIXTURE CARD**
 
-**Date:** Saturday 31 October 2026\
+**Date:** Saturday 30 October 2027\
+**Format:** A100 Day 2, or One Day Aorangi Undulator\
 **Course:** Mangatoetoe → Putangirua Pinnacles, point-to-point\
 **Distance:** ~27 km / 2,000 m ascent
 
@@ -15,8 +16,10 @@ description: "Fixture card for the Aorangi Undulator, 31 October 2026. Point-to-
 **Start:** 07:00\
 **Cut-off:** Kawakawa Hut, 3 hours after the start
 
-[Route map (PDF)](AorangiUndulatorMap.pdf) · [GPX file](/undulator/undulator.gpx) · [Entrants list](/undulator/)
+[Route map (PDF)](AorangiUndulatorMap.pdf) · [GPX file](/undulator/undulator.gpx) · [Event page](/undulator/)
 {{< /highlight-box >}}
+
+In 2027 the Undulator is Day 2 of the **A100**, a three-day stage race from Friday 29 to Sunday 31 October. You can enter the full A100, or just turn up on Saturday for the **One Day Aorangi Undulator**. Both run the same course on the same day.
 
 Before race day, read our [race regulations](/racing/). Every entrant must carry the [essential gear](/racing/#essential-gear) and provide an [emergency contact](/racing/#emergency-contact).
 
@@ -30,7 +33,7 @@ Before race day, read our [race regulations](/racing/). Every entrant must carry
 **It's a 21 km drive between the start (Mangatoetoe) and the finish (Putangirua Pinnacles).** Allow plenty of travel time.
 {{< /highlight-box >}}
 
-**Parking** is ample at the finish but limited at the start, so please sort your travel before race day. Carpool where you can, and team up with other [entrants](/undulator/) beforehand. [Travel list →](https://docs.google.com/spreadsheets/d/12KNWGYBgBs8udbeDhasYbFE3qLtlJYSwa0J69Pw67IY/edit?usp=sharing)
+**Parking** is ample at the finish but limited at the start, so please sort your travel before race day. Carpool where you can, and team up with other entrants beforehand. [Travel list →](https://docs.google.com/spreadsheets/d/12KNWGYBgBs8udbeDhasYbFE3qLtlJYSwa0J69Pw67IY/edit?usp=sharing)
 
 **Accommodation** nearby:
 
@@ -84,7 +87,7 @@ Location sharing adds to, and doesn't replace, your mandatory gear and check-ins
 
 {{< fold "Updates & Teams" >}}
 
-Racing as a team, or need to update your details? [Email us](mailto:office@runs.nz?subject=Undulator%20Race%20Updates).
+Racing as a team, switching between the A100 and One Day, or need to update your details? [Email us](mailto:office@runs.nz?subject=Undulator%20Race%20Updates).
 
 {{< endfold >}}
 
@@ -197,7 +200,7 @@ You're done. Go party. You are not weak.
 
 Manual timing, with splits at Kawakawa Hut, Pararaki Hut and Washpool Hut. Make sure the marshals can read your bib number and have noted your time.
 
-Results will be published on this page after the event.
+Results will be published on our [results page](/results/#aorangi-undulator) after the event.
 
 {{< endfold >}}
 

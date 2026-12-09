@@ -259,6 +259,14 @@ header {
   text-transform: uppercase; display: block;
 }
 
+.formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.format { background: white; border: 1.5px solid var(--red); padding: 18px 20px; color: var(--ink); font-size: 0.85rem; line-height: 1.6; }
+.format.feature { background: var(--red); color: white; }
+.format-kicker { font-family: sans-serif; font-weight: 900; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; display: block; opacity: 0.85; }
+.format-name { font-family: 'Georgia', serif; font-weight: bold; font-size: 1.9rem; line-height: 0.95; text-transform: uppercase; display: block; margin: 6px 0 10px; color: var(--red); }
+.format.feature .format-name { color: white; }
+.format p { margin: 0; }
+
 .section-label { 
   font-family: sans-serif; font-size: 0.75rem; font-weight: 900;
   letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); 
@@ -302,23 +310,41 @@ footer {
     <span class="section-label">Wellington's Best Micro Adventure</span>
     <p class="body-text">
       The Mukamuka Munter is a classic Wellington trail race. Established 2007, and categorised as a "wilderness run" inspired by the Wellington Trampers' Marathon. The Mukamuka includes the rugged south coast, and isolated interior of the Remutaka Forest Park.
-      The Mukamuka Munter is a staple on the calendar, with course records from Daniel Jones, back-to-back titles from Deborah Lynch and numerous veteran apperances by Pete McFarlane.
+      The Mukamuka Munter is a staple on the calendar, with course records from Daniel Jones, back-to-back titles from Deborah Lynch and numerous veteran appearances by Pete McFarlane.
       The course requires respect for its polarising conditions, technical difficulty amongst very runnable track.
     </p>
     <p class="body-text">
-      The Mukamuka Munter is full-on grassroots wilderness fixture through stunning coast and mountain landscape. The Mukamuka Munter is the inaugral race fixture of the <a href="https://wreckd.runs.nz" style="color: var(--red);">the Wilderness Running and Endurance Collective Inc.</a>
+      The Mukamuka Munter is full-on grassroots wilderness fixture through stunning coast and mountain landscape. The Mukamuka Munter is the inaugural race fixture of the <a href="https://wreckd.runs.nz" style="color: var(--red);">Wilderness Running and Endurance Collective Inc.</a>
+    </p>
+    <p class="body-text">
+      In 2027 the Munter is back on Saturday 14 August, and so is the Mega Munter. Run the classic, or go Mega.
     </p>
   </section>
   
   <section>
     <div class="date-row">
-      <span class="section-label" style="margin-bottom:0;">August 15th 2026</span>
+      <span class="section-label" style="margin-bottom:0;">August 14th 2027</span>
       <a href="https://wreckd.runs.nz" class="tag-link">A WRECKd Event</a>
     </div>
   </section>
 
   <section>
-    <span class="section-label">The Course | ~32km / 965m △</span>
+    <div class="formats">
+      <div class="format">
+        <span class="format-kicker">The classic</span>
+        <span class="format-name">Mukamuka Munter</span>
+        <p>~32km / 965m △. Orongorongo River mouth, round Turikirae Head, up the Mukamuka and over the South Saddle to Catchpool.</p>
+      </div>
+      <div class="format feature">
+        <span class="format-kicker">It's back</span>
+        <span class="format-name">Mega Munter</span>
+        <p>The Mega Munter returns. Course details to come.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="section-label">The Munter Course | ~32km / 965m △</span>
     <table class="route-table">
       <tr>
         <td>Coast</td>
@@ -348,14 +374,8 @@ footer {
   </section>
 
   <section class="gpx-section">
-    <div class="body-text" style="display:block; margin-bottom:12px;">Registration is now closed — this fixture is fully subscribed.</div>
+    <div class="body-text" style="display:block; margin-bottom:12px;">2027 entries open soon: Mukamuka Munter or Mega Munter.</div>
     <a href="https://wreckd.runs.nz/join" class="register-button secondary">Become a member</a>
-  </section>
-
-  <section>
-    <h2>Entrants</h2>
-    <div class="wreckd-participants" data-fixture="mukamuka-munter"></div>
-    <script src="/fixtures/participant-list.js" defer></script>
   </section>
 
   <section class="video-section">

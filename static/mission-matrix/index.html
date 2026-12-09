@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa's Mission Matrix · WREC'kd × Trail Running NZ</title>
+<meta name="description" content="All I want for Christmas is a run. Send Santa your summer running mission and see everyone's wishes on the Matrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Barlow+Condensed:ital,wght@1,800&family=Big+Shoulders+Display:wght@600;800&family=Pirata+One&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--red:#C8302B;--cream:#F4ECDD;--blue:#BFE0F0;--brown:#3B1D14;--deep:#A3261F}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--red);color:var(--cream);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+a{color:var(--cream)}
+.grain{position:fixed;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:28px 20px 56px;display:flex;flex-direction:column;gap:40px}
+.cond{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.lockup{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px}
+.lockup img{height:40px;width:auto;display:block}
+.x{font-family:'Bagel Fat One',sans-serif;font-size:30px;line-height:1}
+.trnz{display:flex;flex-direction:column;gap:4px;width:124px}
+.trnz b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:50px;line-height:.82;letter-spacing:.01em;color:var(--cream)}
+.trnz i{display:block;height:5px}
+.trnz.sm{width:96px;gap:3px}.trnz.sm b{font-size:38px}.trnz.sm i{height:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:19px;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--cream);cursor:pointer}
+.btn.solid{background:var(--cream);color:var(--brown)}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-family:'Big Shoulders Display',sans-serif;font-weight:600;font-size:22px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.hero h1{margin:8px 0 0;font-weight:400;font-size:clamp(56px,10.5vw,150px);line-height:1;letter-spacing:-.01em;text-transform:uppercase}
+.hero .sub{font-size:clamp(22px,3vw,38px);letter-spacing:.06em}
+.hero p{margin:12px 0 0;font-size:19px;line-height:1.55;max-width:640px}
+.panel{background:var(--cream);color:var(--brown);padding:28px;display:flex;flex-wrap:wrap;gap:32px}
+.panel h2,.wl h2{margin:0;font-weight:400;line-height:1;text-transform:uppercase}
+.mapcol{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+#map{width:100%;aspect-ratio:4/3;background:var(--blue)}
+.leaflet-tile-pane{filter:grayscale(1) sepia(.35) contrast(.95) brightness(1.02)}
+.leaflet-container{font-family:'Bricolage Grotesque',sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cream);color:var(--brown);border-radius:0}
+.howcol{flex:1 1 300px;display:flex;flex-direction:column;gap:20px}
+.step{display:flex;gap:16px;align-items:flex-start;padding-top:16px;border-top:2px solid var(--brown)}
+.step .n{flex:0 0 48px;height:48px;background:var(--red);color:var(--cream);display:flex;align-items:center;justify-content:center;font-family:'Bagel Fat One',sans-serif;font-size:26px}
+.step h3{margin:0 0 4px;font-size:24px;letter-spacing:.03em}
+.step p{margin:0;font-size:16px;line-height:1.5}
+.wl{display:flex;flex-direction:column;gap:22px}
+.wlhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:2px solid var(--cream);background:transparent;color:var(--cream)}
+.chip[aria-pressed="true"]{background:var(--cream);color:var(--brown)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:var(--cream);color:var(--brown);display:flex;flex-direction:column}
+.card .top{background:var(--blue);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase}
+.card .top span{display:flex;align-items:center;gap:8px}
+.card .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{margin:0;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:34px;line-height:.98;text-transform:uppercase}
+.card .meta{font-size:14px;font-weight:700;color:var(--deep)}
+.card blockquote{margin:0;font-size:15px;line-height:1.5}
+.card .from{margin-top:auto;padding-top:12px;border-top:2px dotted var(--brown);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.card .acts{display:flex;gap:8px}
+.card .acts button{flex:1;min-height:44px;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:2px solid var(--brown)}
+.card .acts .route{background:var(--brown);color:var(--cream)}
+.card .acts .keen{background:transparent;color:var(--brown)}
+.card .acts .keen[disabled]{opacity:.6;cursor:default}
+.empty{font-size:17px}
+.checker{display:flex;gap:10px;overflow:hidden;height:14px}
+.checker span{width:14px;height:14px;flex:0 0 14px}
+#write{background:var(--blue);color:var(--brown);padding:36px 32px;display:flex;flex-wrap:wrap;gap:32px;scroll-margin-top:16px}
+.intro{flex:1 1 280px;display:flex;flex-direction:column;gap:14px}
+.intro h2{margin:0;font-family:'Pirata One',serif;font-weight:400;font-size:76px;line-height:.9;color:var(--red)}
+.intro p{margin:0;font-size:17px;line-height:1.55}
+form{flex:999 1 520px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;font-weight:600;font-size:15px}
+form label,.field{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+input[type=text],select,textarea{font:inherit;font-weight:400;min-height:44px;padding:0 12px;border:2px solid var(--brown);background:var(--cream);color:var(--brown);border-radius:0;width:100%}
+textarea{padding:10px 12px;resize:vertical}
+.check{flex-direction:row;align-items:center;gap:10px;font-weight:400}
+.check input{width:20px;height:20px}
+.drop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border:2px dashed var(--brown);font-weight:400}
+#pinmap{width:100%;height:220px;border:2px solid var(--brown)}
+.hint{font-size:13px;font-weight:400}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{grid-column:1/-1;min-height:58px;background:var(--red);color:var(--cream);border:none;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:24px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.send[disabled]{opacity:.6}
+#status{grid-column:1/-1;margin:0;font-size:16px;font-weight:700;min-height:1.5em}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:18px;letter-spacing:.12em;text-transform:uppercase}
+footer .l{display:flex;flex-direction:column;gap:14px}
+footer .l img{height:30px;width:auto;max-width:100%;display:block}
+footer .r{display:flex;align-items:center;gap:16px}
+footer .r img{height:30px;width:auto;display:block}
+:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
+.wrap>header :focus-visible,.wl :focus-visible{outline-color:var(--cream)}
+@media (max-width:640px){
+  .info{grid-template-columns:1fr;font-size:19px;gap:8px}
+  form{grid-template-columns:1fr}
+  .panel,#write{padding:22px 18px}
+  .intro h2{font-size:60px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><filter id="cut1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="cut2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="9" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="cut3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="21" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="cut4" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.1" numOctaves="2" seed="33" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="cut5" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" seed="47" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></defs></svg>
+<svg class="grain" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0.9 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+
+<div class="wrap">
+<header>
+  <div class="lockup">
+    <img src="/images/logo-cream.png" alt="WREC'kd">
+    <span class="x" aria-hidden="true">×</span>
+    <div class="trnz " role="img" aria-label="Trail Running NZ"><b>TRNZ</b><i style="background:#3B1D14"></i><i style="background:#F4ECDD"></i><i style="background:#BFE0F0"></i></div>
+  </div>
+  <a class="btn solid" href="#write">Write to Santa</a>
+</header>
+
+<div class="info">
+  <div>WREC'kd × Trail Running NZ<br>Summer 2026/27</div>
+  <div>Letters close<br>18.12.2026</div>
+  <div>Read aloud<br>Days Bay · 20.12</div>
+</div>
+
+<section class="hero">
+  <svg viewBox="0 0 1200 300" role="img" aria-label="Three line-drawn runners in Santa hats and headtorches, one carrying a present, under folk stars" style="width: 100%; height: auto; display: block"><polygon points="90,36 96,56 114,46 104,64 124,70 104,76 114,94 96,84 90,104 84,84 66,94 76,76 56,70 76,64 66,46 84,56" fill="#BFE0F0"/><rect x="82" y="62" width="17" height="17" fill="#C8302B" transform="rotate(45 90 70)"/><polygon points="1118,21 1120,45 1143,38 1128,56 1149,68 1125,70 1132,93 1114,78 1102,99 1100,75 1077,82 1092,64 1071,52 1095,50 1088,27 1106,42" fill="#BFE0F0"/><rect x="1100" y="50" width="20" height="20" fill="#C8302B" transform="rotate(45 1110 60)"/><polygon points="564,18 565,32 578,28 570,38 582,44 568,45 572,58 562,50 556,62 555,48 542,52 550,42 538,36 552,35 548,22 558,30" fill="#F4ECDD"/><polygon points="865,64 866,80 882,75 871,88 886,95 870,96 875,112 862,101 855,116 854,100 838,105 849,92 834,85 850,84 845,68 858,79" fill="#BFE0F0"/><rect x="854" y="84" width="13" height="13" fill="#C8302B" transform="rotate(45 860 90)"/><polygon points="334,40 335,52 347,49 339,58 350,64 338,65 341,77 332,69 326,80 325,68 313,71 321,62 310,56 322,55 319,43 328,51" fill="#F4ECDD"/><path d="M0 286 C120 250 200 262 300 276 S520 252 620 270 S860 286 980 262 S1140 270 1200 280" fill="none" stroke="#F4ECDD" stroke-width="3.5" stroke-linecap="round"/><path d="M140 282 q2 -14 6 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M147 282 q3 -14 5 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M154 282 q4 -14 4 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M161 282 q5 -14 3 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M168 282 q6 -14 2 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M470 282 q2 -14 6 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M477 282 q3 -14 5 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M484 282 q4 -14 4 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M491 282 q5 -14 3 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M498 282 q6 -14 2 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M760 282 q2 -14 6 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M767 282 q3 -14 5 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M774 282 q4 -14 4 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M781 282 q5 -14 3 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M788 282 q6 -14 2 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M1030 282 q2 -14 6 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M1037 282 q3 -14 5 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M1044 282 q4 -14 4 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M1051 282 q5 -14 3 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><path d="M1058 282 q6 -14 2 -22" fill="none" stroke="#F4ECDD" stroke-width="2.5" stroke-linecap="round"/><g><path d="M250 170 L294 220 L288 278" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 170 L222 224 L172 248" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 104 L308 114 L324 76" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 104 L220 124 L200 156" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 170 L294 220 L288 278" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 170 L222 224 L172 248" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 104 L308 114 L324 76" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 104 L220 124 L200 156" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polygon points="226,178 274,174 282,46 256,36 244,50" fill="#C8302B" stroke="#F4ECDD" stroke-width="3.5" stroke-linejoin="round"/><circle cx="261" cy="60" r="2.6" fill="#F4ECDD"/><circle cx="271" cy="59" r="2.6" fill="#F4ECDD"/><path d="M267 63 l3 7 l-4 1" fill="none" stroke="#F4ECDD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="290" cy="278" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="298" cy="278" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="306" cy="278" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="314" cy="278" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="182" cy="249" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="174" cy="247" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="167" cy="244" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="159" cy="241" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="319" cy="72" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="324" cy="75" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="329" cy="78" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="195" cy="152" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="200" cy="155" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="205" cy="158" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><path d="M238 44 Q262 -10 302 6 L282 42 Z" fill="#F4ECDD"/><circle cx="306" cy="6" r="8" fill="#C8302B" stroke="#F4ECDD" stroke-width="3"/><rect x="234" y="38" width="50" height="10" rx="5" fill="#C8302B" stroke="#F4ECDD" stroke-width="3"/></g><g><path d="M600 166 L644 216 L638 274" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 166 L572 220 L522 244" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M616 100 L662 110 L678 72" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M616 100 L574 120 L554 152" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 166 L644 216 L638 274" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 166 L572 220 L522 244" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M616 100 L662 110 L678 72" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M616 100 L574 120 L554 152" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polygon points="576,174 624,170 636,42 610,32 598,46" fill="#C8302B" stroke="#F4ECDD" stroke-width="3.5" stroke-linejoin="round"/><circle cx="615" cy="56" r="2.6" fill="#F4ECDD"/><circle cx="625" cy="55" r="2.6" fill="#F4ECDD"/><path d="M621 59 l3 7 l-4 1" fill="none" stroke="#F4ECDD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="640" cy="274" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="648" cy="274" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="656" cy="274" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="664" cy="274" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="532" cy="245" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="524" cy="243" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="517" cy="240" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="509" cy="237" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="673" cy="68" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="678" cy="71" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="683" cy="74" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="549" cy="148" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="554" cy="151" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="559" cy="154" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><rect x="656" y="46" width="44" height="34" fill="#BFE0F0" stroke="#F4ECDD" stroke-width="3"/><path d="M678 46 V80 M656 60 H700" stroke="#C8302B" stroke-width="5"/><path d="M678 46 q-14 -16 -18 -4 q4 8 18 4 q14 -16 18 -4 q-4 8 -18 4" fill="none" stroke="#F4ECDD" stroke-width="3"/></g><g><path d="M950 164 L994 214 L988 272" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M950 164 L922 218 L872 242" fill="none" stroke="#F4ECDD" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="M960 98 L1006 108 L1022 70" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M960 98 L918 118 L898 150" fill="none" stroke="#F4ECDD" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M950 164 L994 214 L988 272" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M950 164 L922 218 L872 242" fill="none" stroke="#C8302B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M960 98 L1006 108 L1022 70" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M960 98 L918 118 L898 150" fill="none" stroke="#C8302B" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polygon points="926,172 974,168 980,40 954,30 942,44" fill="#C8302B" stroke="#F4ECDD" stroke-width="3.5" stroke-linejoin="round"/><circle cx="959" cy="54" r="2.6" fill="#F4ECDD"/><circle cx="969" cy="53" r="2.6" fill="#F4ECDD"/><path d="M965 57 l3 7 l-4 1" fill="none" stroke="#F4ECDD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="990" cy="272" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="998" cy="272" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="1006" cy="272" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="1014" cy="272" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="882" cy="243" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="874" cy="241" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="867" cy="238" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="859" cy="235" r="4.2" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.6"/><circle cx="1017" cy="66" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="1022" cy="69" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="1027" cy="72" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="893" cy="146" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="898" cy="149" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><circle cx="903" cy="152" r="3.6" fill="#C8302B" stroke="#F4ECDD" stroke-width="2.4"/><path d="M940 52 L978 46" stroke="#F4ECDD" stroke-width="5" stroke-linecap="round"/><circle cx="982" cy="46" r="6" fill="#BFE0F0"/><path d="M990 40 L1036 24 M990 48 L1040 50" stroke="#BFE0F0" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/></g></svg>
+  <h1 aria-label="Santa's Mission Matrix"><span aria-hidden="true" style="font-family: 'Bagel Fat One', sans-serif; color: #F4ECDD"><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 0.99em; transform: translateY(-0.032em) rotate(-2.6deg) scaleX(0.96); filter: url(#cut1)">S</span><span style="display: inline-block; font-size: 1.02em; transform: translateY(-0.024em) rotate(3.5deg) scaleX(0.98); filter: url(#cut2)">a</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(0.018em) rotate(0.6deg) scaleX(0.97); filter: url(#cut5)">n</span><span style="display: inline-block; font-size: 1.03em; transform: translateY(0.024em) rotate(3.0deg) scaleX(0.96); filter: url(#cut5)">t</span><span style="display: inline-block; font-size: 0.95em; transform: translateY(-0.013em) rotate(-2.2deg) scaleX(1.00); filter: url(#cut2)">a</span><span style="display: inline-block; font-size: 1.04em; transform: translateY(-0.004em) rotate(0.3deg) scaleX(1.02); filter: url(#cut5)">&#x27;</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(-0.007em) rotate(2.1deg) scaleX(1.04); filter: url(#cut1)">s</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.05em; transform: translateY(-0.003em) rotate(1.6deg) scaleX(0.98); filter: url(#cut5)">M</span><span style="display: inline-block; font-size: 1.00em; transform: translateY(-0.012em) rotate(-1.7deg) scaleX(1.03); filter: url(#cut4)">i</span><span style="display: inline-block; font-size: 1.03em; transform: translateY(-0.010em) rotate(-1.7deg) scaleX(1.03); filter: url(#cut4)">s</span><span style="display: inline-block; font-size: 1.05em; transform: translateY(-0.010em) rotate(2.8deg) scaleX(0.94); filter: url(#cut1)">s</span><span style="display: inline-block; font-size: 0.94em; transform: translateY(0.017em) rotate(-1.3deg) scaleX(0.96); filter: url(#cut3)">i</span><span style="display: inline-block; font-size: 0.94em; transform: translateY(0.022em) rotate(-1.7deg) scaleX(1.00); filter: url(#cut3)">o</span><span style="display: inline-block; font-size: 0.95em; transform: translateY(-0.001em) rotate(2.3deg) scaleX(1.05); filter: url(#cut5)">n</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.06em; transform: translateY(-0.005em) rotate(3.5deg) scaleX(1.01); filter: url(#cut4)">M</span><span style="display: inline-block; font-size: 0.97em; transform: translateY(-0.017em) rotate(-0.9deg) scaleX(1.04); filter: url(#cut4)">a</span><span style="display: inline-block; font-size: 0.99em; transform: translateY(-0.035em) rotate(1.0deg) scaleX(0.94); filter: url(#cut3)">t</span><span style="display: inline-block; font-size: 0.97em; transform: translateY(0.019em) rotate(1.3deg) scaleX(1.03); filter: url(#cut2)">r</span><span style="display: inline-block; font-size: 0.94em; transform: translateY(-0.014em) rotate(-0.7deg) scaleX(1.05); filter: url(#cut2)">i</span><span style="display: inline-block; font-size: 1.00em; transform: translateY(0.004em) rotate(-2.7deg) scaleX(1.00); filter: url(#cut3)">x</span></span></span></h1>
+  <div class="sub cond">All I want for Christmas is a run</div>
+  <p>A WREC'kd and Trail Running NZ Christmas collab. Send Santa the summer mission you're dreaming about, drop in a GPX, and it goes up on the Matrix for everyone to steal ideas from.</p>
+</section>
+
+<div aria-hidden="true" style="display: flex; gap: 10px; overflow: hidden; height: 14px"><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span></div>
+
+<section class="panel" aria-labelledby="matrix-h">
+  <div class="mapcol">
+    <h2 id="matrix-h" aria-label="The Matrix" style="font-size:40px"><span aria-hidden="true" style="font-family: 'Bagel Fat One', sans-serif; color: #3B1D14"><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.06em; transform: translateY(0.018em) rotate(-0.4deg) scaleX(1.00); filter: url(#cut4)">T</span><span style="display: inline-block; font-size: 1.01em; transform: translateY(0.007em) rotate(-1.1deg) scaleX(1.00); filter: url(#cut3)">h</span><span style="display: inline-block; font-size: 0.95em; transform: translateY(-0.005em) rotate(1.6deg) scaleX(0.97); filter: url(#cut1)">e</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.02em; transform: translateY(-0.022em) rotate(1.7deg) scaleX(0.94); filter: url(#cut1)">M</span><span style="display: inline-block; font-size: 0.96em; transform: translateY(0.003em) rotate(-2.3deg) scaleX(1.05); filter: url(#cut1)">a</span><span style="display: inline-block; font-size: 0.95em; transform: translateY(-0.006em) rotate(-0.4deg) scaleX(1.03); filter: url(#cut2)">t</span><span style="display: inline-block; font-size: 0.99em; transform: translateY(0.008em) rotate(-0.6deg) scaleX(0.96); filter: url(#cut5)">r</span><span style="display: inline-block; font-size: 1.00em; transform: translateY(0.019em) rotate(-2.4deg) scaleX(1.01); filter: url(#cut5)">i</span><span style="display: inline-block; font-size: 1.01em; transform: translateY(0.010em) rotate(-1.2deg) scaleX(0.98); filter: url(#cut1)">x</span></span></span></h2>
+    <div id="map" role="region" aria-label="Map of New Zealand showing every wish"></div>
+  </div>
+  <div class="howcol">
+    <h2 aria-label="How it works" style="font-size:40px"><span aria-hidden="true" style="font-family: 'Bagel Fat One', sans-serif; color: #3B1D14"><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 0.94em; transform: translateY(0.004em) rotate(1.2deg) scaleX(0.98); filter: url(#cut2)">H</span><span style="display: inline-block; font-size: 0.94em; transform: translateY(-0.011em) rotate(0.8deg) scaleX(1.01); filter: url(#cut3)">o</span><span style="display: inline-block; font-size: 1.02em; transform: translateY(0.013em) rotate(-1.0deg) scaleX(0.93); filter: url(#cut3)">w</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.06em; transform: translateY(0.011em) rotate(2.3deg) scaleX(0.94); filter: url(#cut2)">i</span><span style="display: inline-block; font-size: 1.00em; transform: translateY(0.012em) rotate(0.6deg) scaleX(1.05); filter: url(#cut5)">t</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 1.07em; transform: translateY(0.012em) rotate(0.0deg) scaleX(0.94); filter: url(#cut2)">w</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(-0.002em) rotate(1.2deg) scaleX(1.06); filter: url(#cut1)">o</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(0.007em) rotate(-2.2deg) scaleX(0.99); filter: url(#cut2)">r</span><span style="display: inline-block; font-size: 1.04em; transform: translateY(-0.016em) rotate(1.2deg) scaleX(1.02); filter: url(#cut1)">k</span><span style="display: inline-block; font-size: 0.99em; transform: translateY(0.002em) rotate(-0.3deg) scaleX(0.98); filter: url(#cut1)">s</span></span></span></h2>
+    <div class="step"><div class="n">1</div><div><h3 class="cond">Write to Santa</h3><p>The run you want this summer, and why.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3 class="cond">Show us where</h3><p>Drop in a GPX for your dream line, or just tell us where in NZ and tap the map.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3 class="cond">Inspire the crew</h3><p>Browse everyone's wishes, steal ideas, and tap Count me in on the ones you'd join.</p></div></div>
+  </div>
+</section>
+
+<section class="wl" id="wishlist" aria-labelledby="wl-h">
+  <div class="wlhead">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h2 id="wl-h" aria-label="The Wishlist" style="font-size:clamp(44px,6vw,80px)"><span aria-hidden="true" style="font-family: 'Bagel Fat One', sans-serif; color: #F4ECDD"><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 0.96em; transform: translateY(0.017em) rotate(0.1deg) scaleX(0.94); filter: url(#cut3)">T</span><span style="display: inline-block; font-size: 1.06em; transform: translateY(0.016em) rotate(0.8deg) scaleX(0.98); filter: url(#cut1)">h</span><span style="display: inline-block; font-size: 1.03em; transform: translateY(-0.000em) rotate(1.7deg) scaleX(0.97); filter: url(#cut1)">e</span></span><span style="display: inline-block; white-space: nowrap; margin-right: 0.2em"><span style="display: inline-block; font-size: 0.96em; transform: translateY(-0.011em) rotate(-2.2deg) scaleX(0.99); filter: url(#cut1)">W</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(0.004em) rotate(-2.6deg) scaleX(1.01); filter: url(#cut5)">i</span><span style="display: inline-block; font-size: 1.06em; transform: translateY(0.023em) rotate(-1.2deg) scaleX(0.94); filter: url(#cut1)">s</span><span style="display: inline-block; font-size: 1.06em; transform: translateY(-0.010em) rotate(-1.3deg) scaleX(0.93); filter: url(#cut2)">h</span><span style="display: inline-block; font-size: 1.01em; transform: translateY(-0.004em) rotate(2.2deg) scaleX(1.05); filter: url(#cut1)">l</span><span style="display: inline-block; font-size: 0.98em; transform: translateY(0.005em) rotate(-2.4deg) scaleX(0.98); filter: url(#cut1)">i</span><span style="display: inline-block; font-size: 0.99em; transform: translateY(0.014em) rotate(-2.7deg) scaleX(1.05); filter: url(#cut2)">s</span><span style="display: inline-block; font-size: 0.96em; transform: translateY(0.010em) rotate(-2.5deg) scaleX(1.05); filter: url(#cut2)">t</span></span></span></h2>
+      <div id="count" style="font-size:15px" aria-live="polite"></div>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by mission type" id="chips"></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<div aria-hidden="true" style="display: flex; gap: 10px; overflow: hidden; height: 14px"><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #3B1D14"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: #F4ECDD"></span><span style="width: 14px; height: 14px; flex: 0 0 14px; background: transparent"></span></div>
+
+<section id="write" aria-labelledby="write-h">
+  <div class="intro">
+    <div style="display:flex;gap:6px"><svg viewBox="0 0 40 40" aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px"><polygon points="20,1 23,12 33,7 28,17 39,20 28,23 33,33 23,28 20,39 17,28 7,33 12,23 1,20 12,17 7,7 17,12" fill="#C8302B"/><rect x="15" y="15" width="9" height="9" fill="#BFE0F0" transform="rotate(45 20 20)"/></svg><svg viewBox="0 0 40 40" aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px"><polygon points="20,1 23,12 33,7 28,17 39,20 28,23 33,33 23,28 20,39 17,28 7,33 12,23 1,20 12,17 7,7 17,12" fill="#C8302B"/><rect x="15" y="15" width="9" height="9" fill="#BFE0F0" transform="rotate(45 20 20)"/></svg><svg viewBox="0 0 40 40" aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px"><polygon points="20,1 23,12 33,7 28,17 39,20 28,23 33,33 23,28 20,39 17,28 7,33 12,23 1,20 12,17 7,7 17,12" fill="#C8302B"/><rect x="15" y="15" width="9" height="9" fill="#BFE0F0" transform="rotate(45 20 20)"/></svg></div>
+    <h2 id="write-h">Dear Santa</h2>
+    <p>Tell Santa where you want to run this summer. The best letters get read out at WREC'kd Christmas, Days Bay, Sunday 20 December.</p>
+    <p style="font-size:14px">We trim the first and last 300 m of every GPX so nobody's front door ends up on the map. We only keep the simplified line, not your file.</p>
+  </div>
+  <form id="wishform" novalidate>
+    <label>Your name
+      <input type="text" name="name" maxlength="60" autocomplete="name" placeholder="Real name or trail name">
+    </label>
+    <label class="check" style="align-self:end;min-height:44px"><input type="checkbox" name="anon"> Keep me anonymous (shows as Anonymous elf)</label>
+    <label class="full">This summer I want to run…
+      <input type="text" name="title" maxlength="80" required placeholder="e.g. Kepler Track in a day">
+    </label>
+    <label>Mission type
+      <select name="type" required>
+        <option value="">Choose one</option><option>Summit</option><option>Traverse</option><option>Ultra</option><option>Fastpack</option><option>Adventure</option><option value="Elf Division">Elf Division (kids)</option>
+      </select>
+    </label>
+    <label>Region
+      <select name="region" id="region" required>
+        <option value="">Where in NZ?</option>
+      </select>
+    </label>
+    <label class="full">Place or start point (optional)
+      <input type="text" name="place" maxlength="80" placeholder="e.g. Otaki Forks, Mt Taranaki, Butterfly Creek">
+    </label>
+    <div class="field full">
+      <span>Drop a pin (optional)</span>
+      <div id="pinmap" role="application" aria-label="Map: click to drop a pin on where your mission is"></div>
+      <span class="hint" id="pinhint">No GPX? Tap the map to show roughly where. No pin? We'll put you in the middle of your region.</span>
+      <input type="hidden" name="lat"><input type="hidden" name="lng">
+    </div>
+    <label class="full">Your letter to Santa
+      <textarea name="letter" rows="4" maxlength="600" placeholder="Why this one? Have you been naughty or nice with the training?"></textarea>
+    </label>
+    <label class="full">Route GPX (optional)
+      <span class="drop"><input type="file" name="gpx" accept=".gpx,application/gpx+xml" style="font-size:14px"><span class="hint">.gpx up to 5 MB. A GPX beats a pin.</span></span>
+    </label>
+    <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button type="submit" class="send">Send to the North Pole</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<footer>
+  <div class="l">
+    <img src="/images/byline-cream.png" alt="we call it running.">
+    <span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 40 40" aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px"><polygon points="20,1 23,12 33,7 28,17 39,20 28,23 33,33 23,28 20,39 17,28 7,33 12,23 1,20 12,17 7,7 17,12" fill="#BFE0F0"/><rect x="15" y="15" width="9" height="9" fill="#C8302B" transform="rotate(45 20 20)"/></svg>Meri Kirihimete from WREC'kd &amp; Trail Running NZ</span>
+  </div>
+  <div class="r">
+    <img src="/images/logo-cream.png" alt="WREC'kd">
+    <span class="x" aria-hidden="true" style="font-size:24px">×</span>
+    <div class="trnz sm" role="img" aria-label="Trail Running NZ"><b>TRNZ</b><i style="background:#3B1D14"></i><i style="background:#F4ECDD"></i><i style="background:#BFE0F0"></i></div>
+  </div>
+</footer>
+</div>
+
+<template id="cardtpl">
+  <article class="card">
+    <div class="top"><span><svg viewBox="0 0 40 40" aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px"><polygon points="20,1 23,12 33,7 28,17 39,20 28,23 33,33 23,28 20,39 17,28 7,33 12,23 1,20 12,17 7,7 17,12" fill="#C8302B"/><rect x="15" y="15" width="9" height="9" fill="#BFE0F0" transform="rotate(45 20 20)"/></svg><span class="no"></span></span><span class="type"></span></div>
+    <div class="body">
+      <h3></h3>
+      <div class="meta"></div>
+      <blockquote></blockquote>
+      <div class="from"><span class="who"></span><span class="kc"></span></div>
+      <div class="acts"><button type="button" class="route">On the map</button><button type="button" class="keen">Count me in</button></div>
+    </div>
+  </article>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ---- Settings ----------------------------------------------------------
+// Paste your Worker's address here once it's deployed, e.g.
+// 'https://santa-matrix.wreckd.workers.dev'. Left empty, the page shows example wishes.
+const API = '';
+// ------------------------------------------------------------------------
+
+const REGIONS = {'Northland':[-35.6,174.0],'Auckland':[-36.85,174.76],'Waikato':[-37.8,175.3],'Bay of Plenty':[-38.1,176.6],'Gisborne':[-38.4,177.7],"Hawke's Bay":[-39.5,176.7],'Taranaki':[-39.3,174.2],'Manawatū-Whanganui':[-39.8,175.6],'Wellington':[-41.1,175.2],'Tasman':[-41.4,172.7],'Nelson':[-41.27,173.28],'Marlborough':[-41.6,173.7],'West Coast':[-42.4,171.5],'Canterbury':[-43.5,171.8],'Otago':[-45.0,169.8],'Southland':[-45.8,167.9]};
+const TYPES = ['All','Summit','Traverse','Ultra','Fastpack','Adventure','Elf Division'];
+const EXAMPLES = [
+  {id:'ex1',no:'001',type:'Traverse',title:'Tararua Southern Crossing',region:'Wellington',place:'Otaki Forks to Kaitoke',letter:'Dear Santa, I want to cross the tops in one go on a clear day. I have been mostly nice.',from:'[Name]',km:null,count:3,geom:{type:'point',coord:[-40.85,175.3]}},
+  {id:'ex2',no:'002',type:'Ultra',title:'Kepler Track in a day',region:'Southland',place:'Te Anau',letter:'Dear Santa, please send good weather and new knees.',from:'[Name]',km:null,count:1,geom:{type:'point',coord:[-45.42,167.68]}},
+  {id:'ex3',no:'003',type:'Fastpack',title:'Bridge to Somewhere',region:'Manawatū-Whanganui',place:'Whanganui National Park',letter:'Dear Santa, two teams, two ends, swap keys in the middle.',from:'[Name]',km:null,count:5,geom:{type:'point',coord:[-39.27,175.1]}},
+  {id:'ex4',no:'004',type:'Summit',title:'Taranaki at sunrise',region:'Taranaki',place:'North Egmont',letter:'Dear Santa, a headtorch start and the summit before breakfast.',from:'[Name]',km:null,count:0,geom:{type:'point',coord:[-39.3,174.06]}},
+  {id:'ex5',no:'005',type:'Adventure',title:'Round the Mountain',region:'Manawatū-Whanganui',place:'Ruapehu',letter:'Dear Santa, all the way round with a pie at the end.',from:'[Name]',km:null,count:2,geom:{type:'point',coord:[-39.28,175.57]}},
+  {id:'ex6',no:'006',type:'Elf Division',title:'Run to Butterfly Creek',region:'Wellington',place:'East Harbour',letter:'Dear Santa, I want to run all the way without being carried.',from:'[Name], age [x]',km:null,count:4,geom:{type:'point',coord:[-41.27,174.93]}}
+];
+
+let wishes = [], filter = 'All', layers = {};
+const $ = s => document.querySelector(s);
+const keenKey = id => 'smm-keen-' + id;
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+
+// ---- Map ----
+const map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.5 }).setView([-41.2, 173.2], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+const group = L.featureGroup().addTo(map);
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function drawMap(){
+  group.clearLayers(); layers = {};
+  for (const w of wishes) {
+    if (filter !== 'All' && w.type !== filter) continue;
+    let layer;
+    if (w.geom && w.geom.type === 'line') {
+      layer = L.featureGroup([
+        L.polyline(w.geom.coords, { color: '#F4ECDD', weight: 8, opacity: 0.9 }),
+        L.polyline(w.geom.coords, { color: '#C8302B', weight: 4 })
+      ]);
+    } else if (w.geom) {
+      layer = L.circleMarker(w.geom.coord, { radius: w.geom.approx ? 6 : 8, color: '#F4ECDD', weight: 3, fillColor: '#C8302B', fillOpacity: 1 });
+    }
+    if (!layer) continue;
+    layer.bindPopup(`<strong>Wish ${esc(w.no)}: ${esc(w.title)}</strong><br>${esc(w.from)} · ${esc(w.type)}`);
+    layer.addTo(group); layers[w.id] = layer;
+  }
+}
+
+// ---- Wishlist ----
+function drawChips(){
+  const box = $('#chips'); box.innerHTML = '';
+  for (const t of TYPES) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t;
+    b.setAttribute('aria-pressed', String(t === filter));
+    b.onclick = () => { filter = t; render(); };
+    box.appendChild(b);
+  }
+}
+
+function drawCards(){
+  const box = $('#cards'), tpl = $('#cardtpl'); box.innerHTML = '';
+  const list = wishes.filter(w => filter === 'All' || w.type === filter);
+  $('#count').textContent = `${list.length} ${list.length === 1 ? 'wish' : 'wishes'}${API ? '' : ' · example wishes shown'}`;
+  if (!list.length) { box.innerHTML = '<p class="empty">No wishes here yet. Be the first to write to Santa.</p>'; return; }
+  for (const w of list.slice().reverse()) {
+    const el = tpl.content.firstElementChild.cloneNode(true);
+    el.querySelector('.no').textContent = 'Wish ' + w.no;
+    el.querySelector('.type').textContent = w.type;
+    el.querySelector('h3').textContent = w.title;
+    el.querySelector('.meta').textContent = [w.place, w.region, w.km ? w.km + ' km' : ''].filter(Boolean).join(' · ');
+    const q = el.querySelector('blockquote');
+    if (w.letter) q.textContent = '“' + w.letter + '”'; else q.remove();
+    el.querySelector('.who').textContent = 'From: ' + w.from;
+    const kc = el.querySelector('.kc');
+    const setCount = n => kc.textContent = n ? `${n} keen` : '';
+    setCount(w.count);
+    el.querySelector('.route').onclick = () => {
+      $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const l = layers[w.id]; if (!l) return;
+      if (l.getBounds) map.fitBounds(l.getBounds(), { padding: [30, 30], maxZoom: 12 }); else map.setView(l.getLatLng(), 11);
+      setTimeout(() => (l.openPopup ? l.openPopup() : l.getLayers()[1].openPopup()), 400);
+    };
+    const keen = el.querySelector('.keen');
+    if (store.get(keenKey(w.id))) { keen.disabled = true; keen.textContent = "You're in"; }
+    keen.onclick = async () => {
+      keen.disabled = true; keen.textContent = "You're in"; store.set(keenKey(w.id), '1');
+      w.count = (w.count || 0) + 1; setCount(w.count);
+      if (API) { try { const r = await fetch(`${API}/wishes/${encodeURIComponent(w.id)}/count`, { method: 'POST' }); const j = await r.json(); if (j.count) { w.count = j.count; setCount(j.count); } } catch(e) {} }
+    };
+    box.appendChild(el);
+  }
+}
+
+function render(){ drawChips(); drawCards(); drawMap(); }
+
+async function load(){
+  if (!API) { wishes = EXAMPLES; render(); return; }
+  try {
+    const r = await fetch(API + '/wishes'); wishes = await r.json(); render();
+    if (group.getLayers().length) map.fitBounds(group.getBounds(), { padding: [20, 20], maxZoom: 7 });
+  } catch (e) {
+    wishes = []; render(); $('#count').textContent = "Couldn't reach the North Pole just now. Try refreshing.";
+  }
+}
+
+// ---- Form ----
+const regionSel = $('#region');
+for (const r of Object.keys(REGIONS)) { const o = document.createElement('option'); o.textContent = r; regionSel.appendChild(o); }
+const pinmap = L.map('pinmap', { scrollWheelZoom: false }).setView([-41.2, 173.2], 4.5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; OpenStreetMap' }).addTo(pinmap);
+let pin = null;
+const form = $('#wishform');
+pinmap.on('click', e => {
+  const { lat, lng } = e.latlng;
+  if (pin) pin.setLatLng(e.latlng); else pin = L.circleMarker(e.latlng, { radius: 8, color: '#3B1D14', weight: 3, fillColor: '#C8302B', fillOpacity: 1 }).addTo(pinmap);
+  form.lat.value = lat.toFixed(5); form.lng.value = lng.toFixed(5);
+  $('#pinhint').textContent = 'Pin dropped. Tap again to move it.';
+});
+regionSel.onchange = () => { const c = REGIONS[regionSel.value]; if (c) pinmap.setView(c, 7); };
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('#status'), btn = form.querySelector('.send');
+  const fd = new FormData(form);
+  const need = [];
+  if (!fd.get('title').trim()) need.push('what you want to run');
+  if (!fd.get('type')) need.push('a mission type');
+  if (!fd.get('region')) need.push('a region');
+  if (!fd.get('anon') && !fd.get('name').trim()) need.push('your name (or tick anonymous)');
+  const f = fd.get('gpx');
+  if (f && f.size > 5 * 1024 * 1024) need.push('a GPX under 5 MB');
+  if (need.length) { status.textContent = 'Santa needs ' + need.join(', ') + '.'; return; }
+  if (!f || !f.size) fd.delete('gpx');
+  if (!API) { status.textContent = "This is a preview, so nothing was sent. Once the Worker is connected, letters go straight to the Matrix."; return; }
+  btn.disabled = true; status.textContent = 'Sending to the North Pole…';
+  try {
+    const r = await fetch(API + '/submit', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+    if (j.status === 'live' && j.wish) { wishes.push(j.wish); filter = 'All'; render(); status.textContent = `Santa got it. You're Wish ${j.wish.no} on the Matrix.`; }
+    else status.textContent = "Santa got it. Your wish will appear once an elf has checked it.";
+    form.reset(); form.lat.value = form.lng.value = ''; if (pin) { pinmap.removeLayer(pin); pin = null; }
+  } catch (err) {
+    status.textContent = err.message;
+  } finally { btn.disabled = false; }
+});
+
+load();
+</script>
+</body>
+</html>

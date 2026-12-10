@@ -10,7 +10,7 @@ WREC'kd organises grassroots running activities for its [members](/join/). See o
 
 **[Fixture Card →](/fixtures/EastHarbour-Fixture.pdf)**\
 **Course:** ~20 km / 800 m, loop\
-**Route:** [.gpx](/fixtures/gollans.gpx)
+**Route:** [.gpx](/fixtures/gollans.gpx)\
 **Date and Time:** Sunday 20th December at 9.30am (or 9am at the Queens Wharf)\
 **Format:** Adventure / Exploration / Hike\
 **Start/Finish:** Day's Bay Pavilion

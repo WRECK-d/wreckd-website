@@ -8,8 +8,9 @@ WREC'kd organises grassroots running activities for its [members](/join/). See o
 ---
 ### Gollan's Station Xmas Adventure 
 
+**[Fixture Card →](/fixtures/EastHarbour-Fixture.pdf)**\
 **Course:** ~20 km / 800 m, loop\
-**Route:** TBC\
+**Route:** [.gpx]()
 **Date and Time:** Sunday 20th December at 9am\
 **Format:** Adventure / Exploration / Hike\
 **Start/Finish:** Day's Bay Pavilion
